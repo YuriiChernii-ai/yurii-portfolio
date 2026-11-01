@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <base href="/" />
+<!-- remember the language being viewed; the "/" entry point reads it to route returning visitors -->
+<script>try{document.cookie="lang="+(document.documentElement.lang||"en").slice(0,2)+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Redesigned the website for a Telegram-based crypto trading app — Yurii Chernii</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -1385,6 +1387,8 @@
         b.setAttribute('role', 'menuitem');
         b.addEventListener('click', function () {
           var FILES = { en: '/project1', pl: '/pl/project1', uk: '/uk/project1' };
+          /* pick the language before leaving, so the "/" entry point does not bounce back */
+          try{document.cookie="lang="+l.code+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}
           window.location.href = FILES[l.code] || '/project1';
         });
         menu.appendChild(b);

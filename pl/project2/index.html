@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <base href="/" />
+<!-- remember the language being viewed; the "/" entry point reads it to route returning visitors -->
+<script>try{document.cookie="lang="+(document.documentElement.lang||"en").slice(0,2)+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zaprojektowałem stronę korporacyjną dla Lime Meble, marki mebli — Yurii Chernii</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -1387,6 +1389,8 @@
         b.setAttribute('role', 'menuitem');
         b.addEventListener('click', function () {
           var FILES = { en: '/project2', pl: '/pl/project2', uk: '/uk/project2' };
+          /* pick the language before leaving, so the "/" entry point does not bounce back */
+          try{document.cookie="lang="+l.code+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}
           window.location.href = FILES[l.code] || '/pl/project2';
         });
         menu.appendChild(b);

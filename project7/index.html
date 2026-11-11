@@ -1157,7 +1157,6 @@
           <img src="poster-m-2.jpg" alt="" loading="lazy" />
           <img src="poster-patron-1.jpg" alt="" loading="lazy" />
           <img src="poster-polska-1.jpg" alt="" loading="lazy" />
-          <img src="poster-polska2.jpg" alt="" loading="lazy" />
           <img src="poster-war-2.jpg" alt="" loading="lazy" />
           <img src="poster-war3.jpg" alt="" loading="lazy" />
           <img src="poster-wino-2.jpg" alt="" loading="lazy" />
@@ -1569,7 +1568,7 @@
     });
     /* any other placeholder image on the page (outside the carousel,
        which already has its own hold-to-open) opens on a plain click */
-    document.querySelectorAll('.shot img').forEach(function (img) {
+    document.querySelectorAll('.shot img, .posterGrid img').forEach(function (img) {
       if (img.closest('.caro__slide')) return;
       img.addEventListener('click', function () { open(img.src); });
     });

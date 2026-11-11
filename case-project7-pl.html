@@ -593,6 +593,9 @@
   }
   .shot img{cursor:zoom-in}
   .block > * + *{margin-top:21px}
+  .posterGrid{columns:2;column-gap:16px}
+  .posterGrid img{width:100%;display:block;margin-bottom:16px;border-radius:12px;break-inside:avoid;cursor:zoom-in}
+  @media (max-width:640px){.posterGrid{columns:1}}
   .block + .block{margin-top:21px}
   /* same 64px "into/out of an image" rhythm used inside a block, applied
      across block boundaries too: previous block ends in media, or next
@@ -1136,11 +1139,29 @@
       <section class="block" id="c1">
         <p class="block__eyebrow">Projekt własny</p>
         <h2 class="block__h">Pakiet plakatów, który po cichu stał się dziennikiem nastroju</h2>
-        <p class="block__text">Autorski projekt, który zaczął się jako ćwiczenie z siatki i typografii, a zamienił się w coś bliższego dziennikowi &mdash; każdy plakat zrobiony według tej samej formuły: ścisła siatka, jeden mocny krój pisma, bez fotografii i ilustracji, ale kolor i nastrój zmieniają się w zależności od tego, jaki to był tydzień.</p>
-        <div class="shot"><img src="project7.jpg" alt="" loading="lazy" /></div>
-        <div class="shot"></div>
-        <div class="shot"></div>
-        <div class="shot"></div>
+        <p class="block__text">Stale rosnąca kolekcja własnych prac plakatowych &mdash; plakaty wydarzeń, koncepcje okładek książek, promocje gier i marek oraz kilka prac osobistych. Każda ma swój brief, własną typografię i własne podejście do obrazu.</p>
+        <div class="posterGrid">
+          <img src="poster-balance-1.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-2.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-3.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-4.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-5.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-6.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-7.jpg" alt="" loading="lazy" />
+          <img src="poster-balance-8.jpg" alt="" loading="lazy" />
+          <img src="poster-cyber-1.jpg" alt="" loading="lazy" />
+          <img src="poster-cyber-2.jpg" alt="" loading="lazy" />
+          <img src="poster-family.jpg" alt="" loading="lazy" />
+          <img src="poster-gal-1.jpg" alt="" loading="lazy" />
+          <img src="poster-m-1.jpg" alt="" loading="lazy" />
+          <img src="poster-m-2.jpg" alt="" loading="lazy" />
+          <img src="poster-patron-1.jpg" alt="" loading="lazy" />
+          <img src="poster-polska-1.jpg" alt="" loading="lazy" />
+          <img src="poster-war-2.jpg" alt="" loading="lazy" />
+          <img src="poster-war3.jpg" alt="" loading="lazy" />
+          <img src="poster-wino-2.jpg" alt="" loading="lazy" />
+          <img src="poster-wino.jpg" alt="" loading="lazy" />
+        </div>
       </section>
     </div>
   </div>
@@ -1547,7 +1568,7 @@
     });
     /* any other placeholder image on the page (outside the carousel,
        which already has its own hold-to-open) opens on a plain click */
-    document.querySelectorAll('.shot img').forEach(function (img) {
+    document.querySelectorAll('.shot img, .posterGrid img').forEach(function (img) {
       if (img.closest('.caro__slide')) return;
       img.addEventListener('click', function () { open(img.src); });
     });

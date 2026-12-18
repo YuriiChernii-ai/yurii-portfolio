@@ -631,27 +631,122 @@
   .caro__track .caro__slide.is-active{opacity:1}
 
   .caro__lightbox{
+    --lp:28px;--panelW:min(380px,26vw);--areaR:calc(var(--panelW) + var(--lp) * 2);
     position:fixed;inset:0;z-index:1000;
-    display:flex;align-items:flex-start;justify-content:center;
-    overflow-y:auto;padding:88px 24px 40px;
-    background:rgba(0,0,0,.9);
+    background:rgba(14,14,14,.7);
+    backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);
     opacity:0;pointer-events:none;
     transition:opacity .3s var(--ease);
+    font-family:var(--sans);
   }
   .caro__lightbox.is-open{opacity:1;pointer-events:auto}
-  /* fixed width regardless of orientation — a wide image sits fully
-     on screen, a tall one just runs long and the lightbox itself
-     scrolls (overflow-y above) so every part of it stays reachable */
-  .caro__lightbox img{width:min(90vw,1400px);height:auto;display:block;margin:0 auto}
-  .caro__lightbox-close{
-    position:fixed;top:24px;right:24px;z-index:1001;
-    width:48px;height:48px;border-radius:100px;border:none;
-    background:#fff;color:#111;box-shadow:0 4px 16px rgba(0,0,0,.35);
-    display:flex;align-items:center;justify-content:center;cursor:pointer;
-    transition:transform .2s var(--ease),background .2s var(--ease);
+  .caro__lightbox:focus{outline:none}
+  .caro__lightbox.no-panel{--areaR:0px}
+  /* vertical feed: the whole set stacked, snapping to centre;
+     the next picture peeks in at the bottom */
+  .lb__stage{
+    position:absolute;top:0;bottom:0;left:0;right:var(--areaR);
+    overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;
+    scrollbar-width:none;
+    transition:right .35s var(--ease);
   }
-  .caro__lightbox-close:hover{transform:scale(1.08);background:#f0f0f0}
-  .caro__lightbox-close svg{width:20px;height:20px}
+  .lb__stage::-webkit-scrollbar{display:none}
+  .lb__feed{display:flex;flex-direction:column;align-items:center;gap:64px;padding:50vh 96px}
+  .lb__slide{scroll-snap-align:center;display:flex;justify-content:center;width:100%}
+  .lb__slide img{
+    display:block;width:auto;height:auto;
+    max-width:min(100%,900px);max-height:60vh;
+    border-radius:12px;background:#ededed;
+    transition:filter .45s var(--ease),opacity .45s var(--ease),max-width .45s var(--ease),max-height .45s var(--ease);
+  }
+  /* info closed: the pictures get the room the panel was using */
+  .caro__lightbox.no-panel .lb__slide img{max-width:min(100%,1300px);max-height:76vh}
+  /* only the picture in focus is sharp — the ones peeking above/below are blurred */
+  .lb__slide:not(.is-active) img{filter:blur(4px);cursor:pointer}
+  /* a single very tall image: no snapping, read it top to bottom */
+  .caro__lightbox.is-tall .lb__stage{scroll-snap-type:none}
+  .caro__lightbox.is-tall .lb__feed{padding:96px 96px}
+  .caro__lightbox.is-tall .lb__slide img{max-height:none;width:min(100%,900px)}
+
+  /* controls: each key sits on a soft translucent plate with its label
+     underneath (reference: plate + caption); hover is the site's own
+     orange fill growing from the cursor, same mechanic as .samen__btn */
+  .lb__ctl{position:fixed;top:var(--lp);z-index:3;transition:right .35s var(--ease)}
+  .lb__keys{display:flex;gap:4px}
+  .lb__key{
+    position:relative;overflow:hidden;
+    width:40px;height:40px;border:none;border-radius:4px;background:#fff;color:#161616;
+    box-shadow:0 2px 10px rgba(0,0,0,.12);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:opacity .2s;
+  }
+  .lb__key svg{position:relative;z-index:2;width:14px;height:14px;display:block;transition:color .35s var(--ease)}
+  .lb__fill{
+    position:absolute;top:var(--my,50%);left:var(--mx,50%);z-index:1;
+    width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+    background:#fa7005;transform:scale(0);pointer-events:none;
+    transition:transform .6s cubic-bezier(.5,0,.15,1);
+  }
+  .lb__hov:hover > .lb__fill{transform:scale(1)}
+  .lb__hov:hover > svg{color:#fff}
+  .lb__key:focus{outline:none}
+  .lb__key:focus-visible{outline:2px solid #fa7005;outline-offset:2px}
+  /* inactive = the site's grey chip, not transparency */
+  .lb__key:disabled{cursor:default;background:var(--chip);box-shadow:none}
+  .lb__key:disabled > .lb__fill{display:none}
+  .lb__key:disabled > svg{color:#b4b4b4!important}
+  .lb__ctl--close{left:var(--lp)}
+  /* right-hand keys travel together next to the panel */
+  .lb__group{position:fixed;top:var(--lp);right:calc(var(--areaR) - var(--lp) + 16px);z-index:3;display:flex;align-items:flex-start;gap:8px;transition:right .35s var(--ease)}
+  .caro__lightbox.no-panel .lb__group{right:var(--lp)}
+  .lb__group .lb__ctl{position:static}
+  .lb__info svg{width:18px;height:18px}
+  /* only the info key keeps a backing plate with its caption — solid, no glass */
+  /* info key: solid black, white icon; hover is the same orange fill */
+  .lb__key.lb__info{background:#161616;color:#fff}
+
+  /* right panel: same card + type scale as the case copy */
+  .lb__panel{
+    position:fixed;top:var(--lp);right:var(--lp);width:var(--panelW);z-index:3;
+    max-height:calc(100vh - var(--lp) * 2);
+    padding:28px;overflow-y:auto;
+    border-radius:24px;background:var(--paper);color:var(--ink);
+    transition:transform .35s var(--ease),opacity .25s var(--ease);
+  }
+  .caro__lightbox.no-panel .lb__panel{transform:translateX(24px);opacity:0;pointer-events:none}
+  .lb__eyebrow{font:500 13px/1 var(--sans);color:var(--mute)}
+  .lb__title{margin:8px 0 0;font:500 22px/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+  .lb__desc{margin:16px 0 0;font:500 14px/1.65 var(--sans);color:rgba(22,22,22,.75)}
+  .lb__desc:empty{display:none}
+
+  @media (max-width:900px){
+    .caro__lightbox{--lp:16px;--panelW:auto;--areaR:0px}
+    .lb__feed{padding:50vh 16px}
+    .caro__lightbox.is-tall .lb__feed{padding:72px 16px}
+    .lb__slide img{max-height:60vh}
+    .lb__group,.caro__lightbox.no-panel .lb__group{right:var(--lp)}
+    /* panel becomes a bottom sheet toggled by the "i" button */
+    .lb__panel{top:auto;left:var(--lp);right:var(--lp);bottom:var(--lp);width:auto;max-height:70vh;padding:20px}
+    .caro__lightbox.no-panel .lb__panel{transform:translateY(24px)}
+    .lb__title{font-size:19px}
+  }
+
+  /* on-page affordance: expand badge bottom-right + gentle zoom on hover */
+  .zoom-badge{
+    position:absolute;right:16px;bottom:16px;z-index:4;
+    width:36px;height:36px;border-radius:4px;
+    background:#161616;
+    color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    transition:background .3s var(--ease);
+  }
+  .zoom-badge svg{width:14px;height:14px}
+  .shot:hover > .zoom-badge,.caro__track:hover > .zoom-badge{background:#fa7005}
+  .shot > img,.caro__track .caro__slide img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .shot:not(.caro__slide):hover > img,
+  .caro__track:hover .caro__slide img{transform:scale(1.045)}
+  @media (hover:none){.shot:hover > img,.caro__track:hover .caro__slide img{transform:none}}
+  @media (max-width:720px){.zoom-badge{right:10px;bottom:10px;width:32px;height:32px}.caro__track > .zoom-badge{top:10px;bottom:auto}}
+  .caro__track{cursor:zoom-in}
   /* the image itself is also a nav control: left half = prev, right
      half = next (Framer "Carousel Component" click logic).
      cursor = just the chevron icon, no circle/fill behind it. */
@@ -1246,10 +1341,7 @@
             <div class="caro__slide shot"><img src="web3.jpg" alt="" loading="lazy" /></div>
             <div class="caro__slide shot"><img src="web4.jpg" alt="" loading="lazy" /></div>
             <div class="caro__slide shot"><img src="web5.jpg" alt="" loading="lazy" /></div>
-            <div class="caro__zone caro__zone--prev" data-caro-zone-prev></div>
-            <div class="caro__zone caro__zone--next" data-caro-zone-next></div>
             <div class="caro__shade"></div>
-            <p class="caro__hint">Przytrzymaj, aby otworzyć</p>
           </div>
           <div class="caro__dots" data-caro-dots></div>
         </div>
@@ -1470,10 +1562,7 @@
             <div class="caro__slide shot"><img src="web03.jpg" alt="" loading="lazy" /></div>
             <div class="caro__slide shot"><img src="web04.jpg" alt="" loading="lazy" /></div>
             <div class="caro__slide shot"><img src="web05.jpg" alt="" loading="lazy" /></div>
-            <div class="caro__zone caro__zone--prev" data-caro-zone-prev></div>
-            <div class="caro__zone caro__zone--next" data-caro-zone-next></div>
             <div class="caro__shade"></div>
-            <p class="caro__hint">Przytrzymaj, aby otworzyć</p>
           </div>
           <div class="caro__dots" data-caro-dots></div>
         </div>
@@ -1805,8 +1894,6 @@
       var track = caro.querySelector('[data-caro-track]');
       var slides = Array.from(track.querySelectorAll('.caro__slide'));
       var dotsWrap = caro.querySelector('[data-caro-dots]');
-      var zonePrev = caro.querySelector('[data-caro-zone-prev]');
-      var zoneNext = caro.querySelector('[data-caro-zone-next]');
       var i = 0;
 
       var dots = slides.map(function (slide, idx) {
@@ -1835,64 +1922,179 @@
 
       go(0);
 
-      zonePrev.addEventListener('click', function () { go(i - 1); });
-      zoneNext.addEventListener('click', function () { go(i + 1); });
     });
   })();
   </script>
 
-  <div class="caro__lightbox" data-caro-lightbox>
-    <button class="caro__lightbox-close" type="button" data-caro-lightbox-close aria-label="Zamknij">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <img src="" alt="" data-caro-lightbox-img />
+  <div class="caro__lightbox" data-caro-lightbox tabindex="-1" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lb__stage" data-lb-stage><div class="lb__feed" data-lb-feed></div></div>
+    <div class="lb__ctl lb__ctl--close">
+      <button class="lb__key lb__hov caro__lightbox-close" type="button" data-caro-lightbox-close aria-label="Zamknij"><span class="lb__fill"></span><svg class="px" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></svg></button>
+    </div>
+    <div class="lb__group">
+    <div class="lb__ctl lb__ctl--nav">
+      <div class="lb__keys">
+        <button class="lb__key lb__hov" type="button" data-lb-prev aria-label="Poprzednie zdjęcie"><span class="lb__fill"></span><svg class="px" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><rect x="4.5" y="0" width="1" height="1"/><rect x="3.5" y="1" width="1" height="1"/><rect x="2.5" y="2" width="1" height="1"/><rect x="1.5" y="3" width="1" height="1"/><rect x="2.5" y="4" width="1" height="1"/><rect x="3.5" y="5" width="1" height="1"/><rect x="4.5" y="6" width="1" height="1"/></svg></button>
+        <button class="lb__key lb__hov" type="button" data-lb-next aria-label="Następne zdjęcie"><span class="lb__fill"></span><svg class="px" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><rect x="1.5" y="0" width="1" height="1"/><rect x="2.5" y="1" width="1" height="1"/><rect x="3.5" y="2" width="1" height="1"/><rect x="4.5" y="3" width="1" height="1"/><rect x="3.5" y="4" width="1" height="1"/><rect x="2.5" y="5" width="1" height="1"/><rect x="1.5" y="6" width="1" height="1"/></svg></button>
+      </div>
+    </div>
+    <div class="lb__ctl lb__ctl--info">
+      <button class="lb__key lb__hov lb__info" type="button" data-lb-info aria-label="Szczegóły zdjęcia" aria-pressed="true"><span class="lb__fill"></span><svg class="px" viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges"><rect x="2" y="0" width="5" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="2" y="8" width="5" height="1"/></svg></button>
+    </div>
+    </div>
+    <aside class="lb__panel" data-lb-panel>
+      <div class="lb__eyebrow" data-lb-eyebrow></div>
+      <h3 class="lb__title" data-lb-title></h3>
+      <p class="lb__desc" data-lb-desc></p>
+    </aside>
   </div>
   <script>
   (function () {
+    /* what every screen is and why it exists — shown in the panel */
+    var CAP = {"web1": {"page": "Strona główna", "section": "Hero", "platform": ["desktop"], "title": "Wyszukiwanie zaczyna się od auta", "desc": "Pierwszy ekran od razu pyta o markę, model i rok (albo VIN). Największa obawa w tej kategorii to „czy to pasuje do mojego auta?”, więc sklep odpowiada na nią, zanim pokaże jakikolwiek produkt."}, "web2": {"page": "Strona główna", "section": "Oferty", "platform": ["desktop"], "title": "Oferty tygodnia", "desc": "Pasek przecenionych części: stara cena, etykieta rabatu, dostępność i warianty koloru na każdej karcie. Kupujący najpierw porównują cenę, więc widać ją bez otwierania produktu."}, "web3": {"page": "Katalog", "section": "Produkty", "platform": ["desktop"], "title": "Katalog z filtrami", "desc": "Kategoria spoilerów: baner promocyjny, filtry według typu części i materiału z liczbą pozycji, karty z dostępnością i kolorami. Liczniki pokazują, ile zostanie, zanim klikniesz, więc filtr nigdy nie kończy się pustą stroną."}, "web4": {"page": "Strona produktu", "section": "Produkt", "platform": ["desktop"], "title": "Strona produktu", "desc": "Galeria, cena, kluczowe parametry jako chipy i znacznik dopasowania — „Fits: BMW M4 G82, 2021–2025” — tuż obok przycisków. Dwie ścieżki: Add to Bag dla gotowej części albo Configure, by najpierw zmienić wersję i kolor."}, "web5": {"page": "Konfigurator", "section": "Konfigurator", "platform": ["desktop"], "title": "Konfigurator 3D", "desc": "Część można obracać i przybliżać, zmieniać wersję (Std, V.2, V.3, RS), wybrać kolor jednolity lub dwutonowy — cena i termin dostawy aktualizują się w przypiętym podsumowaniu. To scenariusz personalizacji, którego sklep z szablonu nie obsłuży."}, "web01": {"page": "Katalog → Konfigurator", "section": "Ścieżka mobilna", "platform": ["mobile"], "title": "Od katalogu do konfiguratora na telefonie", "desc": "Siatka katalogu, pełnoekranowe filtry z aktywnymi jako chipy, strona produktu i konfigurator. Nawigacja i pasek Add to Bag są przypięte, więc główna akcja jest zawsze o jedno dotknięcie, gdy strona się przewija."}, "web02": {"page": "Strona główna", "section": "Mobile", "platform": ["mobile"], "title": "Strona główna na telefonie", "desc": "Wyszukiwanie po aucie, kafelki kategorii, oferty tygodnia z gwarancjami i historia marki w liczbach. Każdy blok to skrót do katalogu dla kogoś, kto zna swoje auto, ale nie nazwę części."}, "web03": {"page": "Koszyk → Zamówienie", "section": "Ścieżka mobilna", "platform": ["mobile"], "title": "Koszyk, zamówienie i potwierdzenie", "desc": "Koszyk z rozpisanym podsumowaniem, sposób dostawy (na adres, do warsztatu lub mobilny montażysta), rejestracja z regułami hasła na żywo i ekran podziękowania. Dostawa prosto do warsztatu partnerskiego to krok, którego nie ma zwykły retail."}, "web04": {"page": "Strona produktu", "section": "Mobile", "platform": ["mobile"], "title": "Szczegóły produktu na telefonie", "desc": "Rozkład ocen i opinie, propozycje „Fits your car”, zakładki opisu, bezpieczeństwa i wysyłki, dokumenty do pobrania i najlepsze marki. Dowody i dokumenty odpowiadają na pytania o zaufanie jeszcze przed zakupem."}, "web05": {"page": "Strona główna", "section": "Dolne sekcje", "platform": ["mobile"], "title": "Inspiracje, społeczność i stopka", "desc": "Prawdziwe auta z częściami Monte, blok „Show us your build” dla social mediów, skróty do kategorii i stopka z kontaktami oraz godzinami wsparcia. Cudze projekty to dowód dla kupującego, który nie może przymierzyć części."}, "webcollage5": {"page": "Katalog", "section": "Mockup", "platform": ["desktop"], "title": "Katalog w kontekście", "desc": "Strona katalogu na laptopie stojącym na klapie bagażnika — ujęcie prezentacyjne: układ desktopowy w realnej skali i w otoczeniu, w którym żyje odbiorca."}, "webcollage1": {"page": "Kluczowe ekrany", "section": "Przegląd", "platform": ["desktop"], "title": "Najpierw auto, potem część", "desc": "Strona główna z otwartym wyborem roku, mega menu (według auta, części, stylu), rejestracja i strona produktu. To ekrany, na których opierają się hipotezy: od „moje auto” do właściwej części w jak najmniejszej liczbie kroków."}, "webcollage2": {"page": "UI Kit", "section": "Tokeny i komponenty", "platform": ["desktop", "mobile"], "title": "Tokeny i komponenty", "desc": "Kolekcje zmiennych dla typografii, odstępów i zaokrągleń z wartościami dla desktopu i mobile, zestaw ikon oraz właściwości komponentów Button i Input Field. Jeden system utrzymuje spójność obu platform i przyspiesza przekazanie do developmentu."}, "webcollage3": {"page": "Katalog · Strona produktu", "section": "Całość", "platform": ["desktop"], "title": "Katalog i strona produktu w całości", "desc": "Cały katalog — filtry, paginacja, zapowiedź konfiguratora, stopka — obok całej strony produktu: opinie, „uzupełnij zestaw”, zakładki opisu i marki. Widać, jak obie strony przekazują sobie kupującego."}, "webcollage4": {"page": "Koszyk · Zamówienie", "section": "Całość", "platform": ["desktop"], "title": "Koszyk i składanie zamówienia", "desc": "W koszyku każda pozycja pozostaje edytowalna, potem zamówienie w trzech krokach: kontakt, dostawa, płatność. Dostawa do domu, do punktu odbioru na mapie albo do warsztatu partnerskiego, który zamontuje część."}, "webcollage6": {"page": "Produkt · Strona główna · Katalog", "section": "Mockup", "platform": ["mobile"], "title": "Mobile w dłoni", "desc": "Strona produktu, strona główna i katalog już przefiltrowany pod jedno auto — „Parts for Audi A5 Sportback B9”. Ujęcie prezentacyjne mobilnego doświadczenia w użyciu."}};
+    var T = {"page": "Strona", "platform": "Platforma", "colors": "Kolory", "image": "Zdjęcie", "desktop": "Desktop", "mobile": "Mobile"};
     var lb = document.querySelector('[data-caro-lightbox]');
-    var lbImg = lb.querySelector('[data-caro-lightbox-img]');
-    var lbClose = lb.querySelector('[data-caro-lightbox-close]');
+    var stage = lb.querySelector('[data-lb-stage]');
+    var feed = lb.querySelector('[data-lb-feed]');
+    var btnClose = lb.querySelector('[data-caro-lightbox-close]');
+    var btnPrev = lb.querySelector('[data-lb-prev]');
+    var btnNext = lb.querySelector('[data-lb-next]');
+    var btnInfo = lb.querySelector('[data-lb-info]');
+    var elEyebrow = lb.querySelector('[data-lb-eyebrow]');
+    var elTitle = lb.querySelector('[data-lb-title]');
+    var elDesc = lb.querySelector('[data-lb-desc]');
+    var mobile = matchMedia('(max-width:900px)');
+    var items = [], slides = [], idx = -1, lastFocus = null;
 
-    function open(src) {
-      lbImg.src = src;
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function fileOf(src) { return decodeURIComponent(src.split('?')[0].split('/').pop()).replace(/\.\w+$/, ''); }
+
+    /* fallback for an image without its own caption: nearest heading */
+    function fallback(el) {
+      var host = el.closest('.caro') || el.closest('.shot'), h = null, n = host;
+      while ((n = n.previousElementSibling)) { if (n.matches('.block__h')) { h = n; break; } }
+      return { title: h ? h.textContent.trim() : '', desc: '' };
+    }
+
+    function renderPanel() {
+      var it = items[idx], c = it.cap;
+      elEyebrow.textContent = c.page ? c.page + (c.section ? ' · ' + c.section : '') : '';
+      elTitle.textContent = c.title || '';
+      elDesc.textContent = c.desc || '';
+    }
+
+    function setActive(i) {
+      if (i === idx) return;
+      idx = i;
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
+      btnPrev.disabled = i === 0;
+      btnNext.disabled = i === items.length - 1;
+      renderPanel();
+    }
+    function goTo(i, instant) {
+      i = Math.max(0, Math.min(items.length - 1, i));
+      var s = slides[i];
+      stage.scrollTo({ top: s.offsetTop - (stage.clientHeight - s.offsetHeight) / 2, behavior: instant ? 'auto' : 'smooth' });
+      setActive(i);
+    }
+    stage.addEventListener('scroll', function () {
+      if (lb.classList.contains('is-tall')) return;
+      var mid = stage.scrollTop + stage.clientHeight / 2, best = 0, bd = Infinity;
+      slides.forEach(function (s, k) { var d = Math.abs(s.offsetTop + s.offsetHeight / 2 - mid); if (d < bd) { bd = d; best = k; } });
+      setActive(best);
+    }, { passive: true });
+
+    function open(list, start) {
+      items = list; idx = -1; lastFocus = document.activeElement;
+      feed.innerHTML = '';
+      slides = items.map(function (it, k) {
+        var s = document.createElement('div'); s.className = 'lb__slide';
+        var im = document.createElement('img'); im.src = it.src; im.alt = it.cap.title || '';
+        if (it.w) { im.width = it.w; im.height = it.h; }
+        im.addEventListener('load', function () {
+          if (items.length === 1 && im.naturalHeight / im.naturalWidth > 1.3 && !lb.classList.contains('is-tall')) { lb.classList.add('is-tall'); stage.scrollTop = 0; }
+          if (k === idx) renderPanel();
+        });
+        im.addEventListener('click', function () { if (k !== idx) goTo(k); });
+        s.appendChild(im); feed.appendChild(s);
+        return s;
+      });
+      var first = items[start || 0];
+      lb.classList.toggle('is-tall', items.length === 1 && first.h / (first.w || 1) > 1.3);
+      lb.classList.toggle('no-panel', mobile.matches);
+      btnInfo.setAttribute('aria-pressed', mobile.matches ? 'false' : 'true');
+      lb.querySelector('.lb__ctl--nav').style.display = items.length > 1 ? '' : 'none';
       lb.classList.add('is-open');
+      lb.setAttribute('aria-hidden', 'false');
       document.documentElement.style.overflow = 'hidden';
+      if (lb.classList.contains('is-tall')) { stage.scrollTop = 0; setActive(0); }
+      else goTo(start || 0, true);
+      lb.focus({ preventScroll: true });
     }
     function close() {
       lb.classList.remove('is-open');
+      lb.setAttribute('aria-hidden', 'true');
       document.documentElement.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    function item(img) {
+      return { src: img.currentSrc || img.src, w: img.naturalWidth, h: img.naturalHeight, cap: CAP[fileOf(img.src)] || fallback(img) };
     }
 
-    document.querySelectorAll('[data-caro-track]').forEach(function (track) {
-      /* hold (press and don't release) to open the lightbox, instead of
-         a double click — a quick tap still just navigates via the zones */
-      var holdTimer = null;
-      var holdFired = false;
-      track.addEventListener('pointerdown', function () {
-        holdFired = false;
-        holdTimer = setTimeout(function () {
-          holdFired = true;
-          var active = track.querySelector('.caro__slide.is-active img');
-          if (active) open(active.src);
-        }, 450);
+    var BADGE = '<svg class="px" viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges"><rect x="0" y="0" width="2" height="1"/><rect x="5" y="0" width="2" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/></svg>';
+    function badge(host) { var b = document.createElement('span'); b.className = 'zoom-badge'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = BADGE; host.appendChild(b); }
+
+    /* carousels: click the picture to open the whole set at the current slide */
+    document.querySelectorAll('[data-caro]').forEach(function (caro) {
+      var track = caro.querySelector('[data-caro-track]');
+      badge(track);
+      track.addEventListener('click', function () {
+        var imgs = Array.from(track.querySelectorAll('.caro__slide img'));
+        var active = track.querySelector('.caro__slide.is-active img');
+        open(imgs.map(item), Math.max(0, imgs.indexOf(active)));
       });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (evt) {
-        track.addEventListener(evt, function () { clearTimeout(holdTimer); });
-      });
-      track.addEventListener('click', function (e) {
-        if (holdFired) { e.stopPropagation(); e.preventDefault(); }
-      }, true);
     });
-    /* any other placeholder image on the page (outside the carousel,
-       which already has its own hold-to-open) opens on a plain click */
-    document.querySelectorAll('.shot img').forEach(function (img) {
+    /* every other image on the page opens on its own */
+    document.querySelectorAll('.shot > img').forEach(function (img) {
       if (img.closest('.caro__slide')) return;
-      img.addEventListener('click', function () { open(img.src); });
+      badge(img.parentNode);
+      img.addEventListener('click', function () { open([item(img)], 0); });
     });
 
-    lbClose.addEventListener('click', close);
+    /* hover fill grows from where the cursor entered */
+    lb.querySelectorAll('.lb__hov').forEach(function (b) {
+      b.addEventListener('pointerenter', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        b.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+    btnPrev.addEventListener('click', function () { goTo(idx - 1); });
+    btnNext.addEventListener('click', function () { goTo(idx + 1); });
+    btnInfo.addEventListener('click', function () {
+      var hidden = lb.classList.toggle('no-panel');
+      btnInfo.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+      /* keep the current picture centred while the sizes animate */
+      if (!lb.classList.contains('is-tall')) {
+        var t0 = performance.now();
+        (function follow() {
+          var sl = slides[idx];
+          if (sl) stage.scrollTop = sl.offsetTop - (stage.clientHeight - sl.offsetHeight) / 2;
+          if (performance.now() - t0 < 520) requestAnimationFrame(follow);
+        })();
+      }
+    });
+    btnClose.addEventListener('click', close);
+    /* click on the blurred backdrop (not on a picture) closes */
+    stage.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });
+    /* …and so does any empty spot outside the feed (e.g. under the panel) */
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && items.length > 1) { e.preventDefault(); goTo(idx - 1); }
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && items.length > 1) { e.preventDefault(); goTo(idx + 1); }
+    });
   })();
   </script>
 
